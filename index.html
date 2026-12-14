@@ -1,0 +1,1635 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>⚡ Hogwarts School of Witchcraft and Wizardry</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600;1,700&family=Noto+Serif+TC:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+      :root {
+        --ink: #2C241B;
+        --muted: #5E4F3E;
+        --crimson: #7A0010;
+        --crimson-dark: #54000B;
+        --gold: #C69B37;
+        --gold-bright: #E5BE5A;
+        --night: #1A1A24;
+        --paper-card: rgba(252, 247, 236, 0.92);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html {
+        scroll-behavior: smooth;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        font-family: 'Noto Serif TC', serif;
+        color: var(--ink);
+        line-height: 1.75;
+        background-color: #E5D2B2;
+        background-image:
+          radial-gradient(circle at 50% 35%, rgba(255, 248, 231, 0.34), rgba(188, 152, 98, 0.25)),
+          url("images/parchment.jpg");
+        background-position: center top;
+        background-size: cover;
+        background-repeat: no-repeat;
+        background-attachment: fixed;
+        overflow-x: hidden;
+      }
+
+      body.welcome-locked {
+        overflow: hidden;
+      }
+
+      h1, h2, h3, h4, h5, .brand-font {
+        font-family: 'Cormorant Garamond', 'Cinzel', 'Noto Serif TC', serif;
+      }
+
+      /* 迎賓頁：模糊後淡出進入主畫面 */
+      #welcomeGate {
+        position: fixed;
+        inset: 0;
+        z-index: 2000;
+        min-height: 100vh;
+        width: 100%;
+        cursor: pointer;
+        background-color: #16120E;
+        background-image:
+          radial-gradient(circle at center, rgba(255, 240, 200, 0.06) 0%, rgba(18, 14, 10, 0.44) 100%),
+          url("images/letter.jpg");
+        background-position: center;
+        background-size: cover;
+        background-repeat: no-repeat;
+        overflow: hidden;
+        filter: blur(0px);
+        transform: scale(1);
+        opacity: 1;
+        visibility: visible;
+        transition: filter 0.75s ease, opacity 0.75s ease, visibility 0.75s ease, transform 0.85s ease;
+      }
+
+      #welcomeGate.is-blurring {
+        filter: blur(14px);
+        transform: scale(1.04);
+      }
+
+      #welcomeGate.is-leaving {
+        filter: blur(18px);
+        opacity: 0;
+        visibility: hidden;
+        transform: scale(1.07);
+        pointer-events: none;
+      }
+
+      /* 迎賓頁下方小巧「打開信封」按鈕 */
+      .open-envelope-btn {
+        position: absolute;
+        left: 50%;
+        bottom: 34px;
+        transform: translateX(-50%);
+        padding: 8px 20px;
+        border-radius: 999px;
+        border: 1.5px solid var(--gold-bright);
+        background-color: rgba(122, 0, 16, 0.9);
+        color: #FFF6DF;
+        font-family: 'Noto Serif TC', serif;
+        font-size: 0.9rem;
+        font-weight: 700;
+        letter-spacing: 1px;
+        box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+        cursor: pointer;
+        transition: transform 0.22s ease, background-color 0.22s ease, box-shadow 0.22s ease;
+      }
+
+      .open-envelope-btn:hover,
+      .open-envelope-btn:focus-visible {
+        transform: translateX(-50%) translateY(-2px) scale(1.03);
+        background-color: var(--crimson-dark);
+        box-shadow: 0 8px 22px rgba(229, 190, 90, 0.28);
+        outline: none;
+      }
+
+      /* 頁面切換動畫 */
+      .page-view {
+        display: none;
+        opacity: 0;
+        transform: translateY(10px);
+        transition: opacity 0.32s ease, transform 0.32s ease;
+        padding-bottom: 56px;
+      }
+
+      .page-view.is-active {
+        display: block;
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+      /* 主頁標題區（與下方小字採用一致的古典斜體字型） */
+      .hero-header {
+        text-align: center;
+        padding: 26px 16px 8px;
+        position: relative;
+        z-index: 4;
+      }
+
+      .hero-title {
+        color: var(--crimson);
+        font-family: 'Cormorant Garamond', 'Cinzel', 'Noto Serif TC', serif;
+        font-style: italic;
+        font-weight: 700;
+        font-size: clamp(1.55rem, 3.2vw, 2.45rem);
+        letter-spacing: 0.5px;
+        line-height: 1.35;
+        margin: 0 auto;
+        max-width: 980px;
+        text-shadow: 0 2px 0 rgba(255, 250, 238, 0.75);
+      }
+
+      /* 去背物品散落畫布（無文字說明，純物品探索） */
+      .scattered-stage {
+        position: relative;
+        max-width: 1280px;
+        min-height: 615px;
+        margin: 6px auto 8px;
+        padding: 10px 16px 20px;
+      }
+
+      .scattered-item {
+        position: absolute;
+        border: none;
+        background: transparent;
+        padding: 6px;
+        cursor: pointer;
+        text-align: center;
+        transform: rotate(var(--rot, 0deg));
+        transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), filter 0.28s ease;
+        z-index: 2;
+      }
+
+      .scattered-item:hover,
+      .scattered-item:focus-visible {
+        transform: translateY(-10px) scale(1.09) rotate(0deg);
+        z-index: 12;
+        outline: none;
+      }
+
+      .item-cutout-wrap {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        filter: drop-shadow(0 15px 18px rgba(32, 20, 8, 0.35));
+        transition: filter 0.28s ease;
+      }
+
+      .scattered-item:hover .item-cutout-wrap,
+      .scattered-item:focus-visible .item-cutout-wrap {
+        filter: drop-shadow(0 22px 26px rgba(122, 0, 16, 0.36));
+      }
+
+      .item-cutout-wrap img {
+        display: block;
+        width: 100%;
+        height: auto;
+        max-height: var(--max-h, 210px);
+        object-fit: contain;
+        pointer-events: none;
+      }
+
+      /* 8 件物品座標：分類帽與地圖往中間靠攏 */
+      .pos-hog {
+        top: 8px;
+        left: 3%;
+        width: 225px;
+        --max-h: 195px;
+        --rot: -10deg;
+      }
+
+      .pos-book {
+        top: 38px;
+        left: 22%;
+        width: 265px;
+        --max-h: 210px;
+        --rot: 7deg;
+      }
+
+      .pos-hat {
+        top: 42px;
+        right: 32.5%;
+        width: 285px;
+        --max-h: 235px;
+        --rot: -6deg;
+      }
+
+      .pos-suitcase {
+        top: 34px;
+        right: 2.5%;
+        width: 285px;
+        --max-h: 215px;
+        --rot: 9deg;
+      }
+
+      .pos-frog {
+        top: 330px;
+        left: 3%;
+        width: 265px;
+        --max-h: 195px;
+        --rot: -8deg;
+      }
+
+      .pos-ticket {
+        top: 325px;
+        left: 26%;
+        width: 275px;
+        --max-h: 180px;
+        --rot: 5deg;
+      }
+
+      .pos-map {
+        top: 275px;
+        right: 30.5%;
+        width: 225px;
+        --max-h: 215px;
+        --rot: -8deg;
+      }
+
+      .pos-hedwig {
+        top: 295px;
+        right: 3.5%;
+        width: 240px;
+        --max-h: 230px;
+        --rot: 8deg;
+      }
+
+      /* 首頁下方信封台詞小字 */
+      .owl-deadline-note {
+        text-align: center;
+        color: var(--crimson);
+        font-family: 'Cormorant Garamond', 'Cinzel', serif;
+        font-style: italic;
+        font-weight: 700;
+        font-size: clamp(1.05rem, 1.8vw, 1.32rem);
+        letter-spacing: 0.5px;
+        margin: 8px auto 12px;
+        padding: 0 16px;
+        position: relative;
+        z-index: 4;
+      }
+
+      /* 中小螢幕 RWD：維持錯落感，不重疊 */
+      @media (max-width: 991.98px) {
+        .scattered-stage {
+          min-height: auto;
+          display: grid;
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          gap: 28px 18px;
+          padding: 18px 12px 24px;
+        }
+
+        .scattered-item {
+          position: relative;
+          top: auto !important;
+          left: auto !important;
+          right: auto !important;
+          bottom: auto !important;
+          width: 100% !important;
+          padding: 6px;
+        }
+
+        .scattered-item:nth-child(1) { transform: rotate(-6deg) translateY(0); }
+        .scattered-item:nth-child(2) { transform: rotate(5deg) translateY(16px); }
+        .scattered-item:nth-child(3) { transform: rotate(-4deg) translateY(6px); }
+        .scattered-item:nth-child(4) { transform: rotate(7deg) translateY(20px); }
+        .scattered-item:nth-child(5) { transform: rotate(-7deg) translateY(4px); }
+        .scattered-item:nth-child(6) { transform: rotate(4deg) translateY(18px); }
+        .scattered-item:nth-child(7) { transform: rotate(-5deg) translateY(8px); }
+        .scattered-item:nth-child(8) { transform: rotate(6deg) translateY(20px); }
+
+        .scattered-item:hover,
+        .scattered-item:focus-visible {
+          transform: translateY(-6px) scale(1.05) rotate(0deg);
+        }
+
+        .item-cutout-wrap img {
+          max-height: 155px;
+        }
+      }
+
+      @media (max-width: 575.98px) {
+        .item-cutout-wrap img {
+          max-height: 128px;
+        }
+      }
+
+      /* 子頁面共用樣式（無頂部導覽條，底部放置返回首頁按鈕） */
+      .subpage-shell {
+        max-width: 1060px;
+        margin: 32px auto 0;
+        padding: 0 16px;
+      }
+
+      .parchment-panel {
+        background-color: var(--paper-card);
+        border: 2px solid var(--gold);
+        border-radius: 20px;
+        padding: 32px 28px;
+        box-shadow: 0 10px 26px rgba(44, 36, 27, 0.12);
+      }
+
+      @media (max-width: 575.98px) {
+        .parchment-panel {
+          padding: 20px 18px;
+          border-radius: 16px;
+        }
+      }
+
+      /* 學院去背徽章卡片 */
+      .house-crest-card {
+        width: 100%;
+        text-align: left;
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        padding: 16px 18px;
+        border-radius: 16px;
+        border: 1.5px solid rgba(198, 155, 55, 0.85);
+        background-color: #FFFDF8;
+        cursor: pointer;
+        transition: transform 0.24s ease, box-shadow 0.24s ease, border-color 0.24s ease;
+      }
+
+      .house-crest-card:hover,
+      .house-crest-card:focus-visible {
+        transform: translateY(-4px);
+        box-shadow: 0 12px 22px rgba(44, 36, 27, 0.14);
+        border-color: var(--crimson);
+        outline: none;
+      }
+
+      .house-crest-img {
+        width: 78px;
+        height: 86px;
+        object-fit: contain;
+        flex-shrink: 0;
+        filter: drop-shadow(0 6px 8px rgba(32, 20, 8, 0.22));
+        transition: transform 0.24s ease;
+      }
+
+      .house-crest-card:hover .house-crest-img,
+      .house-crest-card:focus-visible .house-crest-img {
+        transform: scale(1.08);
+      }
+
+      .house-modal-crest {
+        width: 112px;
+        height: 124px;
+        object-fit: contain;
+        filter: drop-shadow(0 8px 12px rgba(20, 14, 8, 0.25));
+      }
+
+      .bottom-return-bar {
+        margin-top: 28px;
+        padding-top: 22px;
+        border-top: 1.5px dashed rgba(198, 155, 55, 0.85);
+        display: flex;
+        justify-content: center;
+      }
+
+      .btn-back-home {
+        background-color: var(--crimson);
+        color: #FFFDF7;
+        border: none;
+        border-radius: 999px;
+        padding: 10px 26px;
+        font-weight: 700;
+        font-size: 0.96rem;
+        box-shadow: 0 6px 16px rgba(122, 0, 16, 0.22);
+        transition: background-color 0.2s ease, transform 0.2s ease;
+      }
+
+      .btn-back-home:hover,
+      .btn-back-home:focus-visible {
+        background-color: var(--crimson-dark);
+        color: #FFFDF7;
+        transform: translateY(-2px);
+      }
+
+      .page-heading {
+        color: var(--crimson);
+        font-weight: 700;
+        margin-bottom: 6px;
+      }
+
+      .page-lead {
+        color: var(--muted);
+        margin-bottom: 20px;
+      }
+
+      .staff-card {
+        border: 2px solid var(--gold);
+        background-color: #FFFDF8;
+        border-radius: 16px;
+        overflow: hidden;
+        transition: transform 0.25s ease, box-shadow 0.25s ease;
+      }
+
+      .staff-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 12px 24px rgba(122, 0, 16, 0.16);
+      }
+
+      .staff-img {
+        height: 210px;
+        width: 100%;
+        object-fit: cover;
+        object-position: top;
+      }
+
+      .course-card {
+        border: 1.5px solid var(--gold);
+        background-color: #FFFDF8;
+        border-radius: 16px;
+        padding: 18px;
+        height: 100%;
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+      }
+
+      .course-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 10px 20px rgba(44, 36, 27, 0.12);
+      }
+
+      .filter-btn.active {
+        background-color: var(--crimson) !important;
+        color: #FFFDF7 !important;
+        border-color: var(--crimson) !important;
+      }
+
+      .form-check-input:checked {
+        background-color: var(--crimson);
+        border-color: var(--crimson);
+      }
+
+      .form-check-input:checked + .check-label {
+        text-decoration: line-through;
+        opacity: 0.6;
+      }
+
+      .quiz-option {
+        text-align: left;
+        border: 1.5px solid var(--gold);
+        background-color: #FFFDF9;
+        color: var(--ink);
+        border-radius: 12px;
+        padding: 10px 14px;
+        margin-bottom: 8px;
+        transition: all 0.2s ease;
+      }
+
+      .quiz-option:hover,
+      .quiz-option.active {
+        background-color: var(--crimson);
+        color: #FFFDF8;
+        border-color: var(--crimson);
+      }
+
+      .accordion-item {
+        border: 1.5px solid var(--gold);
+        border-radius: 14px !important;
+        overflow: hidden;
+        margin-bottom: 12px;
+        background-color: #FFFDF9;
+      }
+
+      .accordion-button {
+        background-color: #EAD8B7;
+        color: var(--crimson);
+        font-weight: 700;
+      }
+
+      .accordion-button:not(.collapsed) {
+        background-color: var(--crimson);
+        color: #FFFDF8;
+        box-shadow: none;
+      }
+
+      /* 站內羊皮紙問卷樣式 */
+      .owl-form-card {
+        background-color: #FFFDF8;
+        border: 1.5px solid var(--gold);
+        border-radius: 16px;
+        padding: 20px;
+        margin-bottom: 18px;
+      }
+
+      .reply-choice {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 14px;
+        border: 1.5px solid rgba(198, 155, 55, 0.75);
+        border-radius: 12px;
+        background-color: #FCF7EC;
+        cursor: pointer;
+        margin-bottom: 10px;
+        transition: all 0.2s ease;
+      }
+
+      .reply-choice:last-child {
+        margin-bottom: 0;
+      }
+
+      .reply-choice:hover {
+        border-color: var(--crimson);
+        background-color: rgba(122, 0, 16, 0.05);
+      }
+
+      .reply-choice input[type="radio"] {
+        accent-color: var(--crimson);
+        width: 17px;
+        height: 17px;
+      }
+
+      .owl-textarea {
+        border: 1.5px solid rgba(198, 155, 55, 0.85);
+        border-radius: 12px;
+        background-color: #FCF7EC;
+        color: var(--ink);
+        padding: 12px 14px;
+        resize: vertical;
+      }
+
+      .owl-textarea:focus {
+        outline: none;
+        border-color: var(--crimson);
+        box-shadow: 0 0 0 3px rgba(122, 0, 16, 0.12);
+        background-color: #FFFDF9;
+      }
+
+      .btn-owl-submit {
+        background-color: var(--crimson);
+        color: #FFFDF7;
+        border: 1.5px solid var(--gold);
+        border-radius: 999px;
+        padding: 10px 26px;
+        font-weight: 700;
+        transition: all 0.2s ease;
+      }
+
+      .btn-owl-submit:hover,
+      .btn-owl-submit:focus-visible {
+        background-color: var(--crimson-dark);
+        color: #FFFDF7;
+        transform: translateY(-1px);
+      }
+
+      .owl-receipt {
+        background-color: #FFFDF7;
+        border: 2px solid var(--gold);
+        border-radius: 16px;
+        padding: 22px;
+      }
+    </style>
+  </head>
+  <body class="welcome-locked">
+    <!-- 全螢幕迎賓頁（附小巧「打開信封」按鈕，點擊或按鍵盤任意鍵模糊後進入主畫面） -->
+    <div id="welcomeGate" role="dialog" aria-modal="true" aria-label="霍格華茲迎賓畫面">
+      <button
+        type="button"
+        class="open-envelope-btn"
+        onclick="event.stopPropagation(); startBlurWelcome();"
+      >✉️ 打開信封</button>
+    </div>
+
+    <!-- 0. 主頁：羊皮紙背景 + 入學信標題 + 散落魔法物品 + 底部小字 -->
+    <main id="view-home" class="page-view is-active" aria-label="霍格華茲主頁">
+      <header class="hero-header">
+        <h1 class="hero-title">We are pleased to inform you that you have been accepted at Hogwarts School of Witchcraft and Wizardry.</h1>
+      </header>
+
+      <section class="scattered-stage" aria-label="散落物品導覽區">
+        <button type="button" class="scattered-item pos-hog" aria-label="魔法物品 1" onclick="navigateTo('about')">
+          <div class="item-cutout-wrap"><img src="images/H.png" alt="魔法物品 1"></div>
+        </button>
+
+        <button type="button" class="scattered-item pos-book" aria-label="魔法物品 2" onclick="navigateTo('courses')">
+          <div class="item-cutout-wrap"><img src="images/book.png" alt="魔法物品 2"></div>
+        </button>
+
+        <button type="button" class="scattered-item pos-hat" aria-label="魔法物品 3" onclick="navigateTo('sorting')">
+          <div class="item-cutout-wrap"><img src="images/hat.png" alt="魔法物品 3"></div>
+        </button>
+
+        <button type="button" class="scattered-item pos-suitcase" aria-label="魔法物品 4" onclick="navigateTo('checklist')">
+          <div class="item-cutout-wrap"><img src="images/suitcase.png" alt="魔法物品 4"></div>
+        </button>
+
+        <button type="button" class="scattered-item pos-frog" aria-label="魔法物品 5" onclick="navigateTo('staff')">
+          <div class="item-cutout-wrap"><img src="images/frog.png" alt="魔法物品 5"></div>
+        </button>
+
+        <button type="button" class="scattered-item pos-ticket" aria-label="魔法物品 6" onclick="navigateTo('faq')">
+          <div class="item-cutout-wrap"><img src="images/ticket.png" alt="魔法物品 6"></div>
+        </button>
+
+        <button type="button" class="scattered-item pos-map" aria-label="魔法物品 7" onclick="navigateTo('map')">
+          <div class="item-cutout-wrap"><img src="images/map.png" alt="魔法物品 7"></div>
+        </button>
+
+        <button type="button" class="scattered-item pos-hedwig" aria-label="魔法物品 8" onclick="navigateTo('contact')">
+          <div class="item-cutout-wrap"><img src="images/hedwig.png" alt="魔法物品 8"></div>
+        </button>
+      </section>
+
+      <p class="owl-deadline-note">We await your owl by no later than 31 July.</p>
+    </main>
+
+    <!-- 1. 學校簡介頁 -->
+    <section id="view-about" class="page-view" aria-label="學校簡介">
+      <div class="subpage-shell">
+        <div class="parchment-panel">
+          <h2 class="page-heading">霍格華茲魔法與巫術學院簡介</h2>
+          <p class="page-lead">由四位傳奇巫師創立的古老學府，培育年輕巫師與女巫掌握魔法知識與品格。</p>
+
+          <p>霍格華茲座落於蘇格蘭高地深處，城堡內擁有會移動的樓梯、會說話的畫像與隨時間變化的魔法天花板。新生入學後將分配至四大學院，在學習與生活競賽中累積榮耀。點擊下方學院徽章可查看詳細介紹：</p>
+
+          <div class="row g-3 my-3">
+            <div class="col-12 col-md-6">
+              <button
+                type="button"
+                class="house-crest-card"
+                data-bs-toggle="modal"
+                data-bs-target="#houseDetailModal"
+                onclick="openHouseModal('gryffindor')"
+              >
+                <img src="images/Gryffindor.png" alt="葛萊芬多學院徽章" class="house-crest-img">
+                <div>
+                  <h5 class="fw-bold mb-1" style="color: #7A0010;">葛萊芬多 Gryffindor</h5>
+                  <p class="small text-secondary mb-0">崇尚勇氣、膽識、俠義與無畏精神。</p>
+                </div>
+              </button>
+            </div>
+
+            <div class="col-12 col-md-6">
+              <button
+                type="button"
+                class="house-crest-card"
+                data-bs-toggle="modal"
+                data-bs-target="#houseDetailModal"
+                onclick="openHouseModal('hufflepuff')"
+              >
+                <img src="images/Hufflepuff.png" alt="赫夫帕夫學院徽章" class="house-crest-img">
+                <div>
+                  <h5 class="fw-bold mb-1" style="color: #9A7008;">赫夫帕夫 Hufflepuff</h5>
+                  <p class="small text-secondary mb-0">重視勤奮、忠誠、誠實、耐心與公平。</p>
+                </div>
+              </button>
+            </div>
+
+            <div class="col-12 col-md-6">
+              <button
+                type="button"
+                class="house-crest-card"
+                data-bs-toggle="modal"
+                data-bs-target="#houseDetailModal"
+                onclick="openHouseModal('ravenclaw')"
+              >
+                <img src="images/Ravenclaw.png" alt="雷文克勞學院徽章" class="house-crest-img">
+                <div>
+                  <h5 class="fw-bold mb-1" style="color: #0E1A40;">雷文克勞 Ravenclaw</h5>
+                  <p class="small text-secondary mb-0">推崇智慧、博學、機智與獨立思考。</p>
+                </div>
+              </button>
+            </div>
+
+            <div class="col-12 col-md-6">
+              <button
+                type="button"
+                class="house-crest-card"
+                data-bs-toggle="modal"
+                data-bs-target="#houseDetailModal"
+                onclick="openHouseModal('slytherin')"
+              >
+                <img src="images/Slytherin.png" alt="史萊哲林學院徽章" class="house-crest-img">
+                <div>
+                  <h5 class="fw-bold mb-1" style="color: #165B46;">史萊哲林 Slytherin</h5>
+                  <p class="small text-secondary mb-0">強調抱負、精明、果斷與領袖手腕。</p>
+                </div>
+              </button>
+            </div>
+          </div>
+
+          <div class="bottom-return-bar">
+            <button type="button" class="btn btn-back-home" onclick="navigateTo('home')">← 返回羊皮紙主頁</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. 分類帽測驗頁 -->
+    <section id="view-sorting" class="page-view" aria-label="分類帽測驗">
+      <div class="subpage-shell">
+        <div class="parchment-panel mx-auto" style="max-width: 720px;">
+          <h2 class="page-heading text-center">霍格華茲分類帽測驗</h2>
+          <p class="page-lead text-center" id="quizProgressStatus">作答進度：已選擇 0 / 3 題</p>
+
+          <div id="quizFormArea">
+            <div class="mb-4">
+              <p class="fw-bold mb-2">1. 走進霍格華茲圖書館，你最想先翻開哪一本書？</p>
+              <button type="button" class="btn w-100 quiz-option" onclick="chooseQuiz(1, 'G', this)">《黑魔法防禦與決鬥實戰》</button>
+              <button type="button" class="btn w-100 quiz-option" onclick="chooseQuiz(1, 'R', this)">《失傳古咒語與星象奧秘》</button>
+              <button type="button" class="btn w-100 quiz-option" onclick="chooseQuiz(1, 'H', this)">《神奇魔法植物與療癒草藥》</button>
+              <button type="button" class="btn w-100 quiz-option" onclick="chooseQuiz(1, 'S', this)">《高階魔藥與巫師領袖史》</button>
+            </div>
+
+            <div class="mb-4">
+              <p class="fw-bold mb-2">2. 在魁地奇比賽關鍵時刻，你最想擔任哪個位置？</p>
+              <button type="button" class="btn w-100 quiz-option" onclick="chooseQuiz(2, 'G', this)">搜捕手，全力衝刺搶下金色飛賊</button>
+              <button type="button" class="btn w-100 quiz-option" onclick="chooseQuiz(2, 'S', this)">隊長，擬定戰術帶領隊伍奪冠</button>
+              <button type="button" class="btn w-100 quiz-option" onclick="chooseQuiz(2, 'H', this)">看守手，穩固防守守護隊友</button>
+              <button type="button" class="btn w-100 quiz-option" onclick="chooseQuiz(2, 'R', this)">追蹤手，精準計算角度巧妙得分</button>
+            </div>
+
+            <div class="mb-4">
+              <p class="fw-bold mb-2">3. 你希望別人如何記住你的特質？</p>
+              <button type="button" class="btn w-100 quiz-option" onclick="chooseQuiz(3, 'H', this)">真誠可靠、溫暖善良的夥伴</button>
+              <button type="button" class="btn w-100 quiz-option" onclick="chooseQuiz(3, 'R', this)">充滿智慧與創造力的思考者</button>
+              <button type="button" class="btn w-100 quiz-option" onclick="chooseQuiz(3, 'G', this)">無所畏懼、挺身而出的冒險家</button>
+              <button type="button" class="btn w-100 quiz-option" onclick="chooseQuiz(3, 'S', this)">目標明確、成就非凡的實踐者</button>
+            </div>
+
+            <div id="quizAlert" class="alert alert-warning py-2 small" style="display: none;"></div>
+
+            <div class="d-flex justify-content-center gap-2">
+              <button type="button" class="btn btn-danger rounded-pill px-4 fw-bold" style="background-color: var(--crimson);" onclick="submitQuiz()">揭曉我的學院</button>
+              <button type="button" class="btn btn-outline-secondary rounded-pill px-3" onclick="resetQuiz()">重設題目</button>
+            </div>
+          </div>
+
+          <div id="quizOutcomeArea" class="text-center py-3" style="display: none;">
+            <span class="badge rounded-pill bg-success mb-2 px-3 py-2">測驗已完成</span>
+            <h3 id="outcomeHouseName" class="fw-bold my-2"></h3>
+            <p id="outcomeHouseDesc" class="text-secondary"></p>
+            <button type="button" class="btn btn-dark rounded-pill px-4 mt-2" onclick="resetQuiz()">再測一次</button>
+          </div>
+
+          <div class="bottom-return-bar">
+            <button type="button" class="btn btn-back-home" onclick="navigateTo('home')">← 返回羊皮紙主頁</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. 霍格華茲課程列表頁 -->
+    <section id="view-courses" class="page-view" aria-label="霍格華茲課程列表">
+      <div class="subpage-shell">
+        <div class="parchment-panel">
+          <h2 class="page-heading">在霍格華茲會學的課程列表</h2>
+          <p class="page-lead">依修課性質篩選課程，了解各科授課教師與學習內容。</p>
+
+          <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4">
+            <div class="btn-group" role="group" aria-label="課程類型篩選">
+              <button type="button" class="btn btn-sm btn-outline-dark filter-btn active" data-filter="all" onclick="filterCourses('all', this)">全部課程</button>
+              <button type="button" class="btn btn-sm btn-outline-dark filter-btn" data-filter="core" onclick="filterCourses('core', this)">必修</button>
+              <button type="button" class="btn btn-sm btn-outline-dark filter-btn" data-filter="elective" onclick="filterCourses('elective', this)">進階／選修</button>
+            </div>
+            <span class="small fw-bold text-secondary" id="courseFilterFeedback" aria-live="polite">目前顯示：全部 12 門課程</span>
+          </div>
+
+          <div class="row g-3" id="courseListGrid">
+            <div class="col-12 col-md-6 col-lg-4 course-entry" data-type="core">
+              <div class="course-card">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                  <span class="badge" style="background-color: var(--crimson);">必修課</span>
+                </div>
+                <h5 class="fw-bold">變形學 Transfiguration</h5>
+                <p class="small mb-1"><strong>授課教師：</strong>米奈娃·麥格教授</p>
+                <p class="small text-secondary mb-0">學習將物體改變形態或性質，需要精準咒語、清晰意念與高度專注。</p>
+              </div>
+            </div>
+
+            <div class="col-12 col-md-6 col-lg-4 course-entry" data-type="core">
+              <div class="course-card">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                  <span class="badge" style="background-color: var(--crimson);">必修課</span>
+                </div>
+                <h5 class="fw-bold">符咒學 Charms</h5>
+                <p class="small mb-1"><strong>授課教師：</strong>菲力·孚立維教授</p>
+                <p class="small text-secondary mb-0">練習日常與實戰咒語，掌握魔杖揮動節奏與咒語發音技巧。</p>
+              </div>
+            </div>
+
+            <div class="col-12 col-md-6 col-lg-4 course-entry" data-type="core">
+              <div class="course-card">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                  <span class="badge" style="background-color: var(--crimson);">必修課</span>
+                </div>
+                <h5 class="fw-bold">魔藥學 Potions</h5>
+                <p class="small mb-1"><strong>授課教師：</strong>賽佛勒斯·石內卜教授</p>
+                <p class="small text-secondary mb-0">於地窖大釜中調配具有療效或特殊作用的魔藥，嚴格控管火候與藥材順序。</p>
+              </div>
+            </div>
+
+            <div class="col-12 col-md-6 col-lg-4 course-entry" data-type="core">
+              <div class="course-card">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                  <span class="badge" style="background-color: var(--crimson);">必修課</span>
+                </div>
+                <h5 class="fw-bold">藥草學 Herbology</h5>
+                <p class="small mb-1"><strong>授課教師：</strong>帕莫娜·芽菜教授</p>
+                <p class="small text-secondary mb-0">在溫室照料魔蘋果、毒觸手等魔法植物，了解其特性與魔藥原料用途。</p>
+              </div>
+            </div>
+
+            <div class="col-12 col-md-6 col-lg-4 course-entry" data-type="core">
+              <div class="course-card">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                  <span class="badge" style="background-color: var(--crimson);">必修課</span>
+                </div>
+                <h5 class="fw-bold">飛行學 Flying</h5>
+                <p class="small mb-1"><strong>授課教師：</strong>羅蘭達·胡奇夫人</p>
+                <p class="small text-secondary mb-0">學習駕馭飛天掃帚起飛、轉向與降落，是接觸魁地奇運動的基礎。</p>
+              </div>
+            </div>
+
+            <div class="col-12 col-md-6 col-lg-4 course-entry" data-type="core">
+              <div class="course-card">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                  <span class="badge" style="background-color: var(--crimson);">必修課</span>
+                </div>
+                <h5 class="fw-bold">黑魔法防禦術 Defence Against the Dark Arts</h5>
+                <p class="small mb-1"><strong>授課教師：</strong>霍格華茲防禦術教席</p>
+                <p class="small text-secondary mb-0">認識黑魔法生物、詛咒與防禦咒語，培養自我保護與應變能力。</p>
+              </div>
+            </div>
+
+            <div class="col-12 col-md-6 col-lg-4 course-entry" data-type="core">
+              <div class="course-card">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                  <span class="badge" style="background-color: var(--crimson);">必修課</span>
+                </div>
+                <h5 class="fw-bold">天文學 Astronomy</h5>
+                <p class="small mb-1"><strong>授課教師：</strong>奧羅拉·辛尼區</p>
+                <p class="small text-secondary mb-0">學習巫師歷史上重大事件，其主題包括妖精叛亂、巨人戰爭和巫師保密的起源。</p>
+              </div>
+            </div>
+
+            <div class="col-12 col-md-6 col-lg-4 course-entry" data-type="core">
+              <div class="course-card">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                  <span class="badge" style="background-color: var(--crimson);">必修課</span>
+                </div>
+                <h5 class="fw-bold">魔法史 History of Magic</h5>
+                <p class="small mb-1"><strong>授課教師：</strong>卡斯伯特·丙斯</p>
+                <p class="small text-secondary mb-0">學習恆星、星星及星座的名稱，以及位置、運轉和環境。</p>
+              </div>
+            </div>
+
+            <div class="col-12 col-md-6 col-lg-4 course-entry" data-type="elective">
+              <div class="course-card">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                  <span class="badge bg-secondary">選修／進階</span>
+                </div>
+                <h5 class="fw-bold">奇獸飼養學 Care of Magical Creatures</h5>
+                <p class="small mb-1"><strong>授課教師：</strong>魯霸·海格</p>
+                <p class="small text-secondary mb-0">近距離觀察與照料奇獸，學習安全互動方式與魔法生物習性。</p>
+              </div>
+            </div>
+
+            <div class="col-12 col-md-6 col-lg-4 course-entry" data-type="elective">
+              <div class="course-card">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                  <span class="badge bg-secondary">選修／進階</span>
+                </div>
+                <h5 class="fw-bold">古代神秘文字研究 Study of Ancient Runes</h5>
+                <p class="small text-secondary mb-0">研究古代神秘文字的一般理論。</p>
+              </div>
+            </div>
+
+            <div class="col-12 col-md-6 col-lg-4 course-entry" data-type="elective">
+              <div class="course-card">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                  <span class="badge bg-secondary">選修／進階</span>
+                </div>
+                <h5 class="fw-bold">麻瓜研究 Muggle Studies</h5>
+                <p class="small text-secondary mb-0">「從巫師的角度」研究麻瓜文化。</p>
+              </div>
+            </div>
+
+            <div class="col-12 col-md-6 col-lg-4 course-entry" data-type="elective">
+              <div class="course-card">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                  <span class="badge bg-secondary">選修／進階</span>
+                </div>
+                <h5 class="fw-bold">占卜學 Divination</h5>
+                <p class="small mb-1"><strong>授課教師：</strong>西碧·崔老妮教授</p>
+                <p class="small text-secondary mb-0">探索茶葉渣、水晶球與星象解讀，訓練觀察象徵與直覺聯想。</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="bottom-return-bar">
+            <button type="button" class="btn btn-back-home" onclick="navigateTo('home')">← 返回羊皮紙主頁</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. 新生入學清單頁 -->
+    <section id="view-checklist" class="page-view" aria-label="新生入學清單">
+      <div class="subpage-shell">
+        <div class="parchment-panel mx-auto" style="max-width: 780px;">
+          <h2 class="page-heading">斜角巷新生入學裝備清單</h2>
+          <p class="page-lead">勾選已準備好的物品，系統會自動保存你的準備進度。</p>
+
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <span class="fw-bold" id="listProgressLabel">已完成：0 / 6 項（0%）</span>
+            <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-3" onclick="resetPacking()">全部取消</button>
+          </div>
+          <div class="progress mb-4" style="height: 14px; border-radius: 999px; background-color: #E2D9C5;">
+            <div id="listProgressBar" class="progress-bar" style="width: 0%; background-color: var(--crimson); transition: width 0.25s ease;"></div>
+          </div>
+
+          <div class="row g-3">
+            <div class="col-12 col-md-6">
+              <div class="form-check p-3 rounded-3 bg-white border">
+                <input class="form-check-input pack-item ms-1" type="checkbox" id="pack1" onchange="syncPacking(true)">
+                <label class="form-check-label check-label ms-2 fw-medium" for="pack1">1 支魔杖</label>
+              </div>
+            </div>
+            <div class="col-12 col-md-6">
+              <div class="form-check p-3 rounded-3 bg-white border">
+                <input class="form-check-input pack-item ms-1" type="checkbox" id="pack1" onchange="syncPacking(true)">
+                <label class="form-check-label check-label ms-2 fw-medium" for="pack1">一頂日間戴的素面尖頂帽（黑色）</label>
+              </div>
+            </div>
+            <div class="col-12 col-md-6">
+              <div class="form-check p-3 rounded-3 bg-white border">
+                <input class="form-check-input pack-item ms-1" type="checkbox" id="pack1" onchange="syncPacking(true)">
+                <label class="form-check-label check-label ms-2 fw-medium" for="pack1">一雙防護手套（龍皮或同類材料製作）</label>
+              </div>
+            </div>
+            <div class="col-12 col-md-6">
+              <div class="form-check p-3 rounded-3 bg-white border">
+                <input class="form-check-input pack-item ms-1" type="checkbox" id="pack2" onchange="syncPacking(true)">
+                <label class="form-check-label check-label ms-2 fw-medium" for="pack2">一件冬用斗篷（黑色，銀扣）</label>
+              </div>
+            </div>
+            <div class="col-12 col-md-6">
+              <div class="form-check p-3 rounded-3 bg-white border">
+                <input class="form-check-input pack-item ms-1" type="checkbox" id="pack1" onchange="syncPacking(true)">
+                <label class="form-check-label check-label ms-2 fw-medium" for="pack1">一頂日間戴的素面尖頂帽（黑色）</label>
+              </div>
+            </div>
+            <div class="col-12 col-md-6">
+              <div class="form-check p-3 rounded-3 bg-white border">
+                <input class="form-check-input pack-item ms-1" type="checkbox" id="pack3" onchange="syncPacking(true)">
+                <label class="form-check-label check-label ms-2 fw-medium" for="pack3">一口大釜（錫鑞質，標準尺寸2號）</label>
+              </div>
+            </div>
+            <div class="col-12 col-md-6">
+              <div class="form-check p-3 rounded-3 bg-white border">
+                <input class="form-check-input pack-item ms-1" type="checkbox" id="pack4" onchange="syncPacking(true)">
+                <label class="form-check-label check-label ms-2 fw-medium" for="pack4">一套玻璃或水晶小藥瓶</label>
+              </div>
+            </div>
+            <div class="col-12 col-md-6">
+              <div class="form-check p-3 rounded-3 bg-white border">
+                <input class="form-check-input pack-item ms-1" type="checkbox" id="pack5" onchange="syncPacking(true)">
+                <label class="form-check-label check-label ms-2 fw-medium" for="pack5">望遠鏡與黃銅天平</label>
+              </div>
+            </div>
+            <div class="col-12 col-md-6">
+              <div class="form-check p-3 rounded-3 bg-white border">
+                <input class="form-check-input pack-item ms-1" type="checkbox" id="pack6" onchange="syncPacking(true)">
+                <label class="form-check-label check-label ms-2 fw-medium" for="pack6">貓頭鷹 / 貓 / 蟾蜍（擇一）</label>
+              </div>
+            </div>
+            <div class="col-12 col-md-6">
+              <div class="form-check p-3 rounded-3 bg-white border">
+                <input class="form-check-input pack-item ms-1" type="checkbox" id="pack2" onchange="syncPacking(true)">
+                <label class="form-check-label check-label ms-2 fw-medium" for="pack2">一套新生課本組</label>
+              </div>
+            </div>
+          </div>
+
+          <div id="listSaveFeedback" class="small text-secondary mt-3" aria-live="polite">狀態：已就緒，可隨時勾選更新。</div>
+
+          <div class="bottom-return-bar">
+            <button type="button" class="btn btn-back-home" onclick="navigateTo('home')">← 返回羊皮紙主頁</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. 教職員工名單頁 -->
+    <section id="view-staff" class="page-view" aria-label="教職員工名單">
+      <div class="subpage-shell">
+        <div class="parchment-panel">
+          <h2 class="page-heading">霍格華茲教職員工名單</h2>
+          <p class="page-lead">點擊下方按鈕可查看各教職員工的修課與校園生活提醒。</p>
+
+          <div class="row g-4" id="staffGrid"></div>
+
+          <div class="bottom-return-bar">
+            <button type="button" class="btn btn-back-home" onclick="navigateTo('home')">← 返回羊皮紙主頁</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. 新生 Q&A 頁 -->
+    <section id="view-faq" class="page-view" aria-label="新生 Q&A">
+      <div class="subpage-shell">
+        <div class="parchment-panel mx-auto" style="max-width: 820px;">
+          <h2 class="page-heading">霍格華茲新生常見問題（Q&A）</h2>
+          <p class="page-lead">點擊問題即可展開或收合詳細說明。</p>
+
+          <div class="accordion" id="faqAccordion">
+            <div class="accordion-item">
+              <h3 class="accordion-header">
+                <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#faqAns1" aria-expanded="true">
+                  1. 如何前往 9¾ 月台搭乘霍格華茲特快車？
+                </button>
+              </h3>
+              <div id="faqAns1" class="accordion-collapse collapse show" data-bs-parent="#faqAccordion">
+                <div class="accordion-body text-secondary">
+                  請於 9 月 1 日上午 11 點前抵達倫敦國王十字車站，走向第 9 與第 10 月台之間的磚牆即可進入魔法月台。
+                </div>
+              </div>
+            </div>
+
+            <div class="accordion-item">
+              <h3 class="accordion-header">
+                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faqAns2" aria-expanded="false">
+                  2. 一年級新生可以自己帶飛天掃帚嗎？
+                </button>
+              </h3>
+              <div id="faqAns2" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                <div class="accordion-body text-secondary">
+                  原則上一年級新生不得自備掃帚，飛行課程將統一使用學校提供的掃帚進行練習。
+                </div>
+              </div>
+            </div>
+
+            <div class="accordion-item">
+              <h3 class="accordion-header">
+                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faqAns3" aria-expanded="false">
+                  3. 學院分數與門禁有哪些注意事項？
+                </button>
+              </h3>
+              <div id="faqAns3" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                <div class="accordion-body text-secondary">
+                  課堂表現與遵守校規會為學院加分；晚餐後請準時返回交誼廳，避免夜間在走廊或禁區逗留。
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="bottom-return-bar">
+            <button type="button" class="btn btn-back-home" onclick="navigateTo('home')">← 返回羊皮紙主頁</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. 霍格華茲地理位置頁 -->
+    <section id="view-map" class="page-view" aria-label="霍格華茲地理位置">
+      <div class="subpage-shell">
+        <div class="parchment-panel">
+          <h2 class="page-heading">霍格華茲地理位置</h2>
+          <p class="page-lead" id="mapStatusText">位置資訊：蘇格蘭高地區域（地圖載入中或已就緒）</p>
+
+          <div class="ratio ratio-16x9 rounded-4 overflow-hidden border border-2" style="border-color: var(--gold) !important;">
+            <iframe
+              src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d8663.98906326423!2d-4.720299720636092!3d57.12001072694002!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x488f2138b3a77c91%3A0x1e18f6c3c90a4886!2z6JiH5qC86Jit6auY5Zyw!5e0!3m2!1szh-TW!2stw!4v1793509379500!5m2!1szh-TW!2stw"
+              style="border: 0;"
+              allowfullscreen=""
+              loading="lazy"
+              title="霍格華茲位置地圖"
+              onload="document.getElementById('mapStatusText').innerText = '位置資訊：蘇格蘭高地區域（地圖已載入完成）'"
+            ></iframe>
+          </div>
+
+          <div class="bottom-return-bar">
+            <button type="button" class="btn btn-back-home" onclick="navigateTo('home')">← 返回羊皮紙主頁</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8. 站內羊皮紙問卷頁 -->
+    <section id="view-contact" class="page-view" aria-label="入學回覆與提問">
+      <div class="subpage-shell">
+        <div class="parchment-panel mx-auto" style="max-width: 720px;">
+          <h2 class="page-heading text-center">貓頭鷹信箋｜入學回覆與提問</h2>
+          <p class="page-lead text-center">請填寫你的入學答覆與想詢問的事項，由貓頭鷹寄回霍格華茲。</p>
+
+          <form id="owlReplyForm" onsubmit="submitOwlQuestionnaire(event)">
+            <div class="owl-form-card">
+              <p class="fw-bold mb-3">1. 入學答覆：你是否接受霍格華茲魔法與巫術學院的入學邀請？</p>
+
+              <label class="reply-choice">
+                <input type="radio" name="admissionReply" value="接受入學，準時前往 9¾ 月台報到">
+                <span>接受入學，我會準時搭乘霍格華茲特快車前往報到</span>
+              </label>
+
+              <label class="reply-choice">
+                <input type="radio" name="admissionReply" value="尚在考慮，需要再多了解校園與課程">
+                <span>尚在考慮，我想再多了解學院與課程安排</span>
+              </label>
+
+              <label class="reply-choice">
+                <input type="radio" name="admissionReply" value="暫不入學，感謝霍格華茲的邀請">
+                <span>暫不入學，感謝霍格華茲的入學邀請</span>
+              </label>
+            </div>
+
+            <div class="owl-form-card">
+              <label for="extraQuestionInput" class="form-label fw-bold mb-2">
+                2. 有沒有其他想問的問題？（選填）
+              </label>
+              <textarea
+                id="extraQuestionInput"
+                class="form-control owl-textarea"
+                rows="4"
+                placeholder="例如：魔杖材質怎麼挑選、宿舍生活規定、或是任何你想問霍格華茲的問題……"
+              ></textarea>
+            </div>
+
+            <div id="owlFormAlert" class="alert alert-warning py-2 small" style="display: none;"></div>
+
+            <div class="d-flex justify-content-center">
+              <button type="submit" class="btn btn-owl-submit">送出貓頭鷹回覆</button>
+            </div>
+          </form>
+
+          <div id="owlReceiptBox" class="owl-receipt mt-2" style="display: none;">
+            <span class="badge rounded-pill text-bg-warning text-dark mb-2 px-3 py-2">信箋已寄出</span>
+            <h4 class="fw-bold mb-2" style="color: var(--crimson);">霍格華茲已收到你的貓頭鷹回覆</h4>
+            <p class="mb-1"><strong>入學答覆：</strong><span id="receiptReplyText"></span></p>
+            <p class="mb-3"><strong>其他提問：</strong><span id="receiptQuestionText"></span></p>
+            <button type="button" class="btn btn-sm btn-outline-dark rounded-pill px-3" onclick="editOwlQuestionnaire()">修改回覆</button>
+          </div>
+
+          <div class="bottom-return-bar">
+            <button type="button" class="btn btn-back-home" onclick="navigateTo('home')">← 返回羊皮紙主頁</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 四大學院詳情小視窗 Modal -->
+    <div class="modal fade" id="houseDetailModal" tabindex="-1" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content rounded-4 border-2" style="border-color: var(--gold); background-color: #FCF7EC;">
+          <div class="modal-header" style="background-color: var(--night); color: var(--gold-bright);">
+            <h5 class="modal-title fw-bold" id="houseModalTitle">學院介紹</h5>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="關閉"></button>
+          </div>
+          <div class="modal-body p-4 text-center">
+            <img id="houseModalImg" src="" alt="" class="house-modal-crest mb-3">
+            <h4 id="houseModalName" class="fw-bold mb-2"></h4>
+            <p id="houseModalMeta" class="small fw-bold text-secondary mb-3"></p>
+            <p id="houseModalDesc" class="text-start mb-0" style="color: var(--ink);"></p>
+          </div>
+          <div class="modal-footer border-0 justify-content-center pt-0 pb-4">
+            <button type="button" class="btn btn-sm rounded-pill px-4 text-white" style="background-color: var(--crimson);" data-bs-dismiss="modal">關閉視窗</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 教職員工詳情 Modal -->
+    <div class="modal fade" id="staffDetailModal" tabindex="-1" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content rounded-4 border-2" style="border-color: var(--gold); background-color: #FAF8F5;">
+          <div class="modal-header" style="background-color: var(--night); color: var(--gold-bright);">
+            <h5 class="modal-title fw-bold" id="staffModalTitle">教職員工指南</h5>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="關閉"></button>
+          </div>
+          <div class="modal-body p-4">
+            <p class="fw-bold mb-2" style="color: var(--crimson);" id="staffModalRole"></p>
+            <p class="text-secondary mb-0" id="staffModalNote"></p>
+          </div>
+          <div class="modal-footer border-0 justify-content-center">
+            <button type="button" class="btn btn-sm rounded-pill px-4 text-white" style="background-color: var(--crimson);" data-bs-dismiss="modal">了解</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+      // 迎賓頁模糊後淡出進入主畫面
+      function startBlurWelcome() {
+        const gate = document.getElementById('welcomeGate');
+        if (!gate || gate.style.display === 'none' || gate.dataset.entered === '1') return;
+
+        gate.dataset.entered = '1';
+        gate.classList.add('is-blurring');
+
+        setTimeout(() => {
+          document.body.classList.remove('welcome-locked');
+          gate.classList.add('is-leaving');
+        }, 550);
+
+        setTimeout(() => {
+          gate.style.display = 'none';
+        }, 1300);
+      }
+
+      window.addEventListener('click', function (e) {
+        const gate = document.getElementById('welcomeGate');
+        if (!gate || !gate.contains(e.target)) return;
+        startBlurWelcome();
+      });
+
+      window.addEventListener('keydown', function (e) {
+        const gate = document.getElementById('welcomeGate');
+        if (!gate || gate.style.display === 'none' || gate.dataset.entered === '1') return;
+        if (['Shift', 'Control', 'Alt', 'Meta'].includes(e.key)) return;
+        startBlurWelcome();
+      });
+
+      const VALID_PAGES = new Set(['home', 'about', 'sorting', 'courses', 'checklist', 'staff', 'faq', 'map', 'contact']);
+
+      const HOUSE_INFO = {
+        gryffindor: {
+          title: '葛萊芬多學院檔案',
+          name: '葛萊芬多 Gryffindor',
+          img: 'images/Gryffindor.png',
+          color: '#7A0010',
+          meta: '創辦人：高錐客·葛萊芬多｜代表動物：獅子｜代表色：猩紅與金',
+          desc: '葛萊芬多崇尚勇氣、膽識、俠義與無畏精神。交誼廳位於葛萊芬多塔樓，由胖女士畫像守護入口，是許多熱血冒險者與魁地奇好手聚集的地方。'
+        },
+        hufflepuff: {
+          title: '赫夫帕夫學院檔案',
+          name: '赫夫帕夫 Hufflepuff',
+          img: 'images/Hufflepuff.png',
+          color: '#9A7008',
+          meta: '創辦人：海加·赫夫帕夫｜代表動物：獾｜代表色：黃與黑',
+          desc: '赫夫帕夫重視勤奮、忠誠、誠實、耐心與公平。交誼廳位於廚房附近的地下室走廊，氣氛溫暖包容，成員彼此扶持、踏實可靠。'
+        },
+        ravenclaw: {
+          title: '雷文克勞學院檔案',
+          name: '雷文克勞 Ravenclaw',
+          img: 'images/Ravenclaw.png',
+          color: '#0E1A40',
+          meta: '創辦人：羅威娜·雷文克勞｜代表動物：鷹｜代表色：藍與青銅',
+          desc: '雷文克勞推崇智慧、博學、機智與獨立思考。交誼廳位於城堡西側的雷文克勞塔樓，進入前需回答門環提出的謎題，適合熱愛求知與創意的學生。'
+        },
+        slytherin: {
+          title: '史萊哲林學院檔案',
+          name: '史萊哲林 Slytherin',
+          img: 'images/Slytherin.png',
+          color: '#165B46',
+          meta: '創辦人：薩拉札·史萊哲林｜代表動物：蛇｜代表色：翠綠與銀',
+          desc: '史萊哲林強調抱負、精明、果斷與領袖手腕。交誼廳位於黑湖水下的地窖區域，重視自我成就、策略眼光與堅定意志。'
+        }
+      };
+
+      function openHouseModal(houseKey) {
+        const info = HOUSE_INFO[houseKey];
+        if (!info) return;
+
+        document.getElementById('houseModalTitle').innerText = info.title;
+        const imgEl = document.getElementById('houseModalImg');
+        imgEl.src = info.img;
+        imgEl.alt = info.name;
+
+        const nameEl = document.getElementById('houseModalName');
+        nameEl.innerText = info.name;
+        nameEl.style.color = info.color;
+
+        document.getElementById('houseModalMeta').innerText = info.meta;
+        document.getElementById('houseModalDesc').innerText = info.desc;
+      }
+
+      const STAFF_LIST = [
+        {
+          id: 'dumbledore',
+          name: '阿不思·鄧不利多',
+          badge: '霍格華茲校長',
+          img: 'images/Albus Dumbledore.jpeg',
+          summary: '溫和睿智的校長，總在關鍵時刻給予學生指引與鼓勵。',
+          role: '職務：霍格華茲校長',
+          note: '開學宴會時留意校長的安全提醒，遵守校規並保持好奇與善良。'
+        },
+        {
+          id: 'mcgonagall',
+          name: '米奈娃·麥格',
+          badge: '葛萊芬多院長｜變形學',
+          img: 'images/McGonagall.jpg',
+          summary: '治學嚴謹且公正護短，教授一年級變形學。',
+          role: '科目：變形學',
+          note: '上課準時、筆記整潔並專注練習咒語與手勢，能大幅提升學習成效。'
+        },
+        {
+          id: 'sprout',
+          name: '帕莫娜·芽菜',
+          badge: '赫夫帕夫院長｜藥草學',
+          img: 'images/Sprout.jpeg',
+          summary: '親切熱情的藥草學大師，帶領學生認識魔法植物。',
+          role: '科目：藥草學',
+          note: '進入溫室請配戴手套與防護裝備，細心照料植物並留意安全規範。'
+        },
+        {
+          id: 'flitwick',
+          name: '菲力·孚立維',
+          badge: '雷文克勞院長｜符咒學',
+          img: 'images/Flitwick.jpeg',
+          summary: '博學幽默的魔咒學教授，擅長基礎咒語教學。',
+          role: '科目：魔咒學',
+          note: '注意咒語發音清晰與魔杖揮動節奏，多加練習即可熟練施咒。'
+        },
+        {
+          id: 'snape',
+          name: '賽佛勒斯·石內卜',
+          badge: '史萊哲林院長｜魔藥學',
+          img: 'images/Severus_snape.jpg',
+          summary: '地窖魔藥學教授，對藥材比例與課堂紀律要求嚴格。',
+          role: '科目：魔藥學',
+          note: '課前預習藥材特性，熬煮時嚴格依照步驟操作以確保安全。'
+        },
+        {
+          id: 'trelawney',
+          name: '西碧·崔老妮',
+          badge: '占卜學教授',
+          img: 'images/Sybill Trelawney.jpeg',
+          summary: '於北塔樓教授占卜學，引導學生觀察徵兆與直覺。',
+          role: '科目：占卜學',
+          note: '前往北塔樓請留意階梯安全，以開放心態理解占卜象徵。'
+        },
+        {
+          id: 'hooch',
+          name: '羅蘭達·胡奇夫人',
+          badge: '飛行學教授',
+          img: 'images/Rolanda Hooch.jpeg',
+          summary: '作風俐落的飛行教練，指導新生駕馭飛天掃帚。',
+          role: '科目：飛行學',
+          note: '聽從哨音與教練指令，未經允許請勿擅自起飛，安全第一。'
+        },
+        {
+          id: 'pomfrey',
+          name: '帕琵·龐芮夫人',
+          badge: '醫院護士長',
+          img: 'images/Poppy Pomfrey_.jpeg',
+          summary: '保健室負責人，照護受傷或中咒的學生。',
+          role: '職務：霍格華茲醫院護士長',
+          note: '身體不適或受傷時請立刻前往保健室，勿自行使用不明藥劑。'
+        },
+        {
+          id: 'hagrid',
+          name: '魯霸·海格',
+          badge: '鑰匙管理員與獵場看守人',
+          img: 'images/Rubeus Hagrid.jpeg',
+          summary: '熱愛奇獸的半巨人，協助新生認識校園與魔法生物。',
+          role: '職務：鑰匙管理員與獵場看守人',
+          note: '接觸魔法生物時保持冷靜，切勿擅自進入禁忌森林。'
+        },
+        {
+          id: 'filch',
+          name: '阿各·飛七',
+          badge: '霍格華茲管理員',
+          img: 'images/Argus Rusard.jpeg',
+          summary: '熟悉城堡各處通道與校規巡查的管理員。',
+          role: '職務：霍格華茲管理員',
+          note: '愛護城堡環境、遵守作息與宵禁時間，避免違規受罰。'
+        }
+      ];
+
+      function renderStaffCards() {
+        const grid = document.getElementById('staffGrid');
+        if (!grid) return;
+        grid.innerHTML = STAFF_LIST.map((s, idx) => `
+          <div class="col-12 col-sm-6 col-lg-3">
+            <div class="card staff-card h-100">
+              <img src="${s.img}" class="staff-img" alt="${s.name}">
+              <div class="card-body d-flex flex-column">
+                <span class="badge bg-dark text-warning mb-2 align-self-start">${s.badge}</span>
+                <h6 class="card-title fw-bold mb-2">${s.name}</h6>
+                <p class="card-text small text-secondary mb-3">${s.summary}</p>
+                <button
+                  type="button"
+                  class="btn btn-sm btn-outline-danger rounded-pill mt-auto"
+                  data-bs-toggle="modal"
+                  data-bs-target="#staffDetailModal"
+                  onclick="openStaffModal(${idx})"
+                >查看指南</button>
+              </div>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      function openStaffModal(index) {
+        const person = STAFF_LIST[index];
+        if (!person) return;
+        document.getElementById('staffModalTitle').innerText = `${person.name}｜校園指南`;
+        document.getElementById('staffModalRole').innerText = person.role;
+        document.getElementById('staffModalNote').innerText = person.note;
+      }
+
+      function navigateTo(pageKey) {
+        if (!VALID_PAGES.has(pageKey)) pageKey = 'home';
+
+        document.querySelectorAll('.page-view').forEach(el => {
+          el.classList.remove('is-active');
+        });
+
+        const targetView = document.getElementById(`view-${pageKey}`);
+        if (targetView) {
+          targetView.classList.add('is-active');
+        }
+
+        if (window.location.hash !== `#/${pageKey}`) {
+          history.replaceState(null, '', `#/${pageKey}`);
+        }
+
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      const quizSelection = {};
+      function chooseQuiz(qNum, house, btn) {
+        quizSelection[qNum] = house;
+        btn.parentElement.querySelectorAll('.quiz-option').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+
+        const answered = Object.keys(quizSelection).length;
+        document.getElementById('quizProgressStatus').innerText = `作答進度：已選擇 ${answered} / 3 題`;
+        document.getElementById('quizAlert').style.display = 'none';
+      }
+
+      function submitQuiz() {
+        if (!quizSelection[1] || !quizSelection[2] || !quizSelection[3]) {
+          const alertBox = document.getElementById('quizAlert');
+          alertBox.innerText = '請先完成全部 3 題選擇，分類帽才能為你判定學院。';
+          alertBox.style.display = 'block';
+          return;
+        }
+
+        const score = { G: 0, H: 0, R: 0, S: 0 };
+        Object.values(quizSelection).forEach(code => { score[code] += 1; });
+
+        let winner = quizSelection[3];
+        let best = -1;
+        for (const [code, val] of Object.entries(score)) {
+          if (val > best) {
+            best = val;
+            winner = code;
+          }
+        }
+
+        const info = {
+          G: {
+            title: '葛萊芬多 Gryffindor',
+            desc: '你展現出勇敢、直率與挺身而出的特質，適合在葛萊芬多迎接挑戰。'
+          },
+          H: {
+            title: '赫夫帕夫 Hufflepuff',
+            desc: '你重視誠信、耐心與團隊合作，赫夫帕夫將是你溫暖可靠的後盾。'
+          },
+          R: {
+            title: '雷文克勞 Ravenclaw',
+            desc: '你對知識與新想法充滿好奇，雷文克勞鼓勵你持續探索與思辨。'
+          },
+          S: {
+            title: '史萊哲林 Slytherin',
+            desc: '你具備目標感與謀略，善於規劃與爭取機會，適合在史萊哲林發揮潛能。'
+          }
+        };
+
+        document.getElementById('outcomeHouseName').innerText = info[winner].title;
+        document.getElementById('outcomeHouseDesc').innerText = info[winner].desc;
+        document.getElementById('quizFormArea').style.display = 'none';
+        document.getElementById('quizOutcomeArea').style.display = 'block';
+      }
+
+      function resetQuiz() {
+        Object.keys(quizSelection).forEach(k => delete quizSelection[k]);
+        document.querySelectorAll('.quiz-option').forEach(b => b.classList.remove('active'));
+        document.getElementById('quizProgressStatus').innerText = '作答進度：已選擇 0 / 3 題';
+        document.getElementById('quizAlert').style.display = 'none';
+        document.getElementById('quizFormArea').style.display = 'block';
+        document.getElementById('quizOutcomeArea').style.display = 'none';
+      }
+
+      function filterCourses(type, btnEl) {
+        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+        if (btnEl) btnEl.classList.add('active');
+
+        const cards = document.querySelectorAll('.course-entry');
+        let visibleCount = 0;
+
+        cards.forEach(card => {
+          const match = type === 'all' || card.getAttribute('data-type') === type;
+          card.style.display = match ? '' : 'none';
+          if (match) visibleCount += 1;
+        });
+
+        const labelMap = {
+          all: '全部',
+          core: '必修',
+          elective: '進階／選修'
+        };
+        document.getElementById('courseFilterFeedback').innerText =
+          `目前顯示：${labelMap[type] || '全部'} ${visibleCount} 門課程`;
+      }
+
+      const PACK_KEY = 'hogwarts_freshman_pack_v1';
+      function syncPacking(saveToStorage) {
+        const items = document.querySelectorAll('.pack-item');
+        const checkedIds = [];
+        items.forEach(cb => {
+          if (cb.checked) checkedIds.push(cb.id);
+        });
+
+        const total = items.length;
+        const done = checkedIds.length;
+        const pct = Math.round((done / total) * 100);
+
+        document.getElementById('listProgressLabel').innerText = `已完成：${done} / ${total} 項（${pct}%）`;
+        document.getElementById('listProgressBar').style.width = `${pct}%`;
+
+        if (saveToStorage) {
+          try {
+            localStorage.setItem(PACK_KEY, JSON.stringify(checkedIds));
+          } catch (_) {}
+          document.getElementById('listSaveFeedback').innerText =
+            done === total
+              ? '狀態：所有入學裝備已勾選完成並自動儲存！'
+              : `狀態：已儲存目前進度（${done}/${total}）。`;
+        }
+      }
+
+      function resetPacking() {
+        document.querySelectorAll('.pack-item').forEach(cb => { cb.checked = false; });
+        syncPacking(true);
+      }
+
+      function loadPacking() {
+        try {
+          const raw = localStorage.getItem(PACK_KEY);
+          if (raw) {
+            const ids = JSON.parse(raw);
+            if (Array.isArray(ids)) {
+              ids.forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.checked = true;
+              });
+            }
+          }
+        } catch (_) {}
+        syncPacking(false);
+      }
+
+      function submitOwlQuestionnaire(event) {
+        event.preventDefault();
+        const selected = document.querySelector('input[name="admissionReply"]:checked');
+        const alertBox = document.getElementById('owlFormAlert');
+
+        if (!selected) {
+          alertBox.innerText = '請先選擇第一題的「入學答覆」再送出信箋。';
+          alertBox.style.display = 'block';
+          return;
+        }
+
+        alertBox.style.display = 'none';
+        const extraQ = document.getElementById('extraQuestionInput').value.trim();
+
+        document.getElementById('receiptReplyText').innerText = selected.value;
+        document.getElementById('receiptQuestionText').innerText = extraQ || '無其他提問';
+        document.getElementById('owlReplyForm').style.display = 'none';
+        document.getElementById('owlReceiptBox').style.display = 'block';
+      }
+
+      function editOwlQuestionnaire() {
+        document.getElementById('owlReceiptBox').style.display = 'none';
+        document.getElementById('owlReplyForm').style.display = 'block';
+      }
+
+      renderStaffCards();
+      loadPacking();
+
+      const initialHash = window.location.hash.replace(/^#\/?/, '');
+      if (initialHash && VALID_PAGES.has(initialHash)) {
+        navigateTo(initialHash);
+      }
+
+      window.addEventListener('hashchange', () => {
+        const hashKey = window.location.hash.replace(/^#\/?/, '');
+        if (VALID_PAGES.has(hashKey)) {
+          navigateTo(hashKey);
+        }
+      });
+    </script>
+  </body>
+</html>
